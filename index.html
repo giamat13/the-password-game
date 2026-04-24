@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Password Game Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #1a1a1a;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .lock-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .input-wrapper {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="password"],
+        input[type="text"] {
+            width: 100%;
+            padding: 16px 18px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            transition: all 0.3s;
+            background: #f9f9f9;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+        }
+
+        input[type="password"]:focus,
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .toggle-btn {
+            position: absolute;
+            right: 16px;
+            top: 44px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #667eea;
+            padding: 8px;
+            transition: all 0.2s;
+        }
+
+        .toggle-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 6px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .progress-container {
+            margin-bottom: 30px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 10px;
+        }
+
+        .requirements-section {
+            margin-bottom: 0;
+        }
+
+        .requirements-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .requirements-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .requirements-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .requirements-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .requirements-list::-webkit-scrollbar-thumb {
+            background: #ddd;
+            border-radius: 10px;
+        }
+
+        .requirements-list::-webkit-scrollbar-thumb:hover {
+            background: #bbb;
+        }
+
+        .requirement {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            border-left: 4px solid #ff6b6b;
+            animation: slideIn 0.3s ease-out;
+            font-size: 14px;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .requirement-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .requirement-text {
+            flex: 1;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .empty-text {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .empty-subtext {
+            font-size: 13px;
+            color: #bbb;
+        }
+
+        .success-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            animation: popUp 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: none;
+            min-width: 300px;
+        }
+
+        .success-popup.show {
+            display: block;
+        }
+
+        @keyframes popUp {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        .success-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            animation: bounce 0.6s ease-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .success-text {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .success-subtext {
+            font-size: 14px;
+            color: #999;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 999;
+            display: none;
+        }
+
+        .overlay.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <div class="lock-icon">🔐</div>
+                <h1>Password Game</h1>
+                <p>צור סיסמה מושלמת</p>
+            </div>
+
+            <div class="input-wrapper">
+                <label class="input-label">הסיסמה שלך</label>
+                <input type="password" id="passwordInput" placeholder="הקלד את הסיסמה...">
+                <button class="toggle-btn" onclick="togglePassword()">👁️</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">אורך</div>
+                    <div class="stat-value" id="lengthStat">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">מופרים</div>
+                    <div class="stat-value" id="failedStat">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">קושי</div>
+                    <div class="stat-value" id="difficultyStat">🌱</div>
+                </div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>התקדמות</span>
+                    <span id="progressText">0/50</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <div class="requirements-section">
+                <div class="requirements-title">דרישות שלא עומדות בהן</div>
+                <div id="requirementsContainer" class="requirements-list">
+                    <div class="empty-state">
+                        <div class="empty-icon">🎯</div>
+                        <div class="empty-text">התחל להקלדה</div>
+                        <div class="empty-subtext">סיסמה תופיע כאן</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    <div class="success-popup" id="successPopup">
+        <div class="success-icon">🎉</div>
+        <div class="success-text">כל הכבוד!</div>
+        <div class="success-subtext">עברת את כל 50 הדרישות</div>
+    </div>
+
+    <script>
+        const requirements = [
+            { id: 1, text: 'לפחות 8 תווים', check: (p) => p.length >= 8 },
+            { id: 2, text: 'לפחות אות גדולה', check: (p) => /[A-Z]/.test(p) },
+            { id: 3, text: 'לפחות אות קטנה', check: (p) => /[a-z]/.test(p) },
+            { id: 4, text: 'לפחות ספרה אחת', check: (p) => /[0-9]/.test(p) },
+            { id: 5, text: 'לפחות תו מיוחד (!@#$%^&*)', check: (p) => /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(p) },
+            { id: 6, text: 'לא יכול להיות רק מספרים', check: (p) => !/^\d+$/.test(p) },
+            { id: 7, text: 'לא יכול להיות רק אותיות', check: (p) => !/^[a-zA-Z]+$/.test(p) },
+            { id: 8, text: 'אין "password" בסיסמה', check: (p) => !/password/i.test(p) },
+            { id: 9, text: 'אין "123" בסיסמה', check: (p) => !p.includes('123') },
+            { id: 10, text: 'אין רווחים', check: (p) => !/\s/.test(p) },
+            { id: 11, text: 'לא יכול להיות סימטרי (aa, bb)', check: (p) => !/(.)\1{1,}/.test(p) },
+            { id: 12, text: 'סכום ספרות > 10', check: (p) => (p.match(/\d/g) || []).reduce((a, b) => a + parseInt(b), 0) > 10 },
+            { id: 13, text: 'מכיל ספרה זוגית', check: (p) => /[02468]/.test(p) },
+            { id: 14, text: 'מכיל ספרה אי-זוגית', check: (p) => /[13579]/.test(p) },
+            { id: 15, text: 'לא יכול להיות פלינדרום', check: (p) => p !== p.split('').reverse().join('') },
+            { id: 16, text: 'מכיל אות שחוזרת על עצמה', check: (p) => /(.)\1/.test(p) },
+            { id: 17, text: 'אורך הסיסמה הוא מספר ראשוני', check: (p) => isPrime(p.length) },
+            { id: 18, text: 'סכום קודים ASCII > 1000', check: (p) => [...p].reduce((sum, c) => sum + c.charCodeAt(0), 0) > 1000 },
+            { id: 19, text: 'תו מיוחד בעמדה אי-זוגית', check: (p) => {
+                for (let i = 1; i < p.length; i += 2) {
+                    if (!/[a-zA-Z0-9]/.test(p[i])) return true;
+                }
+                return false;
+            }},
+            { id: 20, text: 'לפחות 3 תווים שונים', check: (p) => new Set(p).size >= 3 },
+            { id: 21, text: 'לפחות 5 תווים שונים', check: (p) => new Set(p).size >= 5 },
+            { id: 22, text: 'אין רצף אותיות עוקבות (abc)', check: (p) => {
+                const sequences = ['abc', 'bcd', 'cde', 'def', 'efg', 'fgh', 'ghi', 'hij', 'ijk', 'jkl', 'klm', 'lmn', 'mno', 'nop', 'opq', 'pqr', 'qrs', 'rst', 'stu', 'tuv', 'uvw', 'vwx', 'wxy', 'xyz'];
+                for (let seq of sequences) {
+                    if (p.toLowerCase().includes(seq)) return false;
+                }
+                return true;
+            }},
+            { id: 23, text: 'אורך > 12', check: (p) => p.length > 12 },
+            { id: 24, text: 'אורך > 16', check: (p) => p.length > 16 },
+            { id: 25, text: 'לפחות 2 אותיות גדולות', check: (p) => (p.match(/[A-Z]/g) || []).length >= 2 },
+            { id: 26, text: 'לפחות 2 אותיות קטנות', check: (p) => (p.match(/[a-z]/g) || []).length >= 2 },
+            { id: 27, text: 'לפחות 2 ספרות', check: (p) => (p.match(/\d/g) || []).length >= 2 },
+            { id: 28, text: 'לפחות 2 תווים מיוחדים', check: (p) => (p.match(/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/g) || []).length >= 2 },
+            { id: 29, text: 'סכום ספרות הוא זוגי', check: (p) => (p.match(/\d/g) || []).reduce((a, b) => a + parseInt(b), 0) % 2 === 0 },
+            { id: 30, text: 'ספרה בחציון הראשון', check: (p) => /\d/.test(p.substring(0, Math.ceil(p.length / 2))) },
+            { id: 31, text: 'ספרה בחציון השני', check: (p) => /\d/.test(p.substring(Math.ceil(p.length / 2))) },
+            { id: 32, text: 'אות ראשונה בגודל קטן', check: (p) => /^[a-z]/.test(p) },
+            { id: 33, text: 'אות אחרונה בגודל קטן', check: (p) => /[a-z]$/.test(p) },
+            { id: 34, text: 'אף תו לא חוזר יותר מ-2x', check: (p) => {
+                for (let char of new Set(p)) {
+                    if (p.split(char).length - 1 > 2) return false;
+                }
+                return true;
+            }},
+            { id: 35, text: 'אין מילים רגילות (admin, user)', check: (p) => {
+                const words = ['hello', 'world', 'test', 'admin', 'user', 'pass', 'login', 'secret'];
+                return !words.some(w => p.toLowerCase().includes(w));
+            }},
+            { id: 36, text: 'תו מיוחד בתחילה או בסוף', check: (p) => /^[!@#$%^&*]|[!@#$%^&*]$/.test(p) },
+            { id: 37, text: 'ספרה בתחילה או בסוף', check: (p) => /^\d|\d$/.test(p) },
+            { id: 38, text: 'קוד ASCII ראשון < אחרון', check: (p) => p.charCodeAt(0) < p.charCodeAt(p.length - 1) },
+            { id: 39, text: 'לפחות 5 תווים שונים', check: (p) => new Set(p).size >= 5 },
+            { id: 40, text: 'אותיות וספרות בסדר מעורב', check: (p) => {
+                let hasLetterThenDigit = false;
+                for (let i = 0; i < p.length - 1; i++) {
+                    if (/[a-zA-Z]/.test(p[i]) && /\d/.test(p[i + 1])) {
+                        hasLetterThenDigit = true;
+                        break;
+                    }
+                }
+                return hasLetterThenDigit;
+            }},
+            { id: 41, text: 'לפחות 3 תווים מיוחדים שונים', check: (p) => new Set(p.match(/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/g) || []).size >= 3 },
+            { id: 42, text: 'אורך מתחלק ב-2 או 3', check: (p) => p.length % 2 === 0 || p.length % 3 === 0 },
+            { id: 43, text: 'תו 7 לא מיוחד', check: (p) => p.length < 7 || /[a-zA-Z0-9]/.test(p[6]) },
+            { id: 44, text: 'אם יש מיוחד, צריך ספרה', check: (p) => !/[!@#$%^&*]/.test(p) || /\d/.test(p) },
+            { id: 45, text: 'אין "0" בסיסמה', check: (p) => !/0/.test(p) },
+            { id: 46, text: 'מכיל P, r, o בסדר כלשהו', check: (p) => /P.*r.*o|p.*R.*o|p.*r.*O/i.test(p) },
+            { id: 47, text: 'מכיל s, e, c, r, e, t', check: (p) => {
+                const letters = 's,e,c,r,t'.split(',');
+                const pLower = p.toLowerCase();
+                return letters.every(l => pLower.includes(l));
+            }},
+            { id: 48, text: 'סכום ספרות = 20', check: (p) => (p.match(/\d/g) || []).reduce((a, b) => a + parseInt(b), 0) === 20 },
+            { id: 49, text: 'לפחות 2 מתוך @#$%', check: (p) => (p.match(/[@#$%]/g) || []).length >= 2 },
+            { id: 50, text: 'וזה זה! 50 דרישות 🎉', check: (p) => true }
+        ];
+
+        function isPrime(n) {
+            if (n < 2) return false;
+            if (n === 2) return true;
+            if (n % 2 === 0) return false;
+            for (let i = 3; i * i <= n; i += 2) {
+                if (n % i === 0) return false;
+            }
+            return true;
+        }
+
+        function togglePassword() {
+            const input = document.getElementById('passwordInput');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function getDifficulty(failedCount) {
+            if (failedCount > 40) return '💀';
+            if (failedCount > 30) return '🔥';
+            if (failedCount > 20) return '😰';
+            if (failedCount > 10) return '😓';
+            if (failedCount > 5) return '😐';
+            if (failedCount > 0) return '🌱';
+            return '🎉';
+        }
+
+        function updateRequirements() {
+            const password = document.getElementById('passwordInput').value;
+            const container = document.getElementById('requirementsContainer');
+            
+            const failedRequirements = requirements.filter(req => !req.check(password));
+            const metCount = requirements.length - failedRequirements.length;
+            
+            // Update stats
+            document.getElementById('lengthStat').textContent = password.length;
+            document.getElementById('failedStat').textContent = failedRequirements.length;
+            document.getElementById('difficultyStat').textContent = getDifficulty(failedRequirements.length);
+            document.getElementById('progressText').textContent = `${metCount}/50`;
+
+            // Update progress bar
+            const progress = (metCount / requirements.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            // Render only failed requirements
+            if (failedRequirements.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">✅</div>
+                        <div class="empty-text">מושלם!</div>
+                        <div class="empty-subtext">כל הדרישות עומדות בהן</div>
+                    </div>
+                `;
+                
+                if (password.length > 0) {
+                    showSuccessPopup();
+                }
+            } else if (password.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🎯</div>
+                        <div class="empty-text">התחל להקלדה</div>
+                        <div class="empty-subtext">סיסמה תופיע כאן</div>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = failedRequirements.map((req, index) => `
+                    <div class="requirement">
+                        <div class="requirement-icon">${index + 1}</div>
+                        <div class="requirement-text">${req.text}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function showSuccessPopup() {
+            const popup = document.getElementById('successPopup');
+            const overlay = document.getElementById('overlay');
+            popup.classList.add('show');
+            overlay.classList.add('show');
+            
+            setTimeout(() => {
+                popup.classList.remove('show');
+                overlay.classList.remove('show');
+            }, 3000);
+        }
+
+        document.getElementById('passwordInput').addEventListener('input', updateRequirements);
+        updateRequirements();
+    </script>
+</body>
+</html>
